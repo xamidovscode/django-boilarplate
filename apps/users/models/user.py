@@ -51,7 +51,7 @@ class User(AbstractUser, TimeStamp, DeleteMixin):
         }
 
     @property
-    def all_actions(self):
+    def all_actions(self) -> list:
         """Effective actions: role actions merged with user-specific actions."""
         role_actions = self.role.actions if self.role else []
         return list(dict.fromkeys([*role_actions, *self.actions]))

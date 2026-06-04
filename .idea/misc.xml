@@ -3,4 +3,5 @@
   <component name="Black">
     <option name="sdkName" value="Python 3.12 (CRMBackEnd)" />
   </component>
+  <component name="ProjectRootManager" version="2" project-jdk-name="Python 3.12 virtualenv at ~/backends/logistics/cci/cci-distribution-back/.venv" project-jdk-type="Python SDK" />
 </project>
