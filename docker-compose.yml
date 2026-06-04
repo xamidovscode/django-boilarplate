@@ -36,7 +36,8 @@ services:
       DB_HOST: db
       REDIS_URL: redis://redis:6379/0
     ports:
-      - "8000:8000"
+      # Host port .env'dagi WEB_PORT'dan olinadi (default 8000). Konteyner ichida doim 8000.
+      - "${WEB_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
