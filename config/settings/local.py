@@ -11,5 +11,5 @@ if find_spec("silk"):
     INSTALLED_APPS += ["silk"]
     MIDDLEWARE += ["silk.middleware.SilkyMiddleware"]
 
-ROOT_URLCONF = "config.urls.local"
+ROOT_URLCONF = "config.urls"
 DEBUG = True

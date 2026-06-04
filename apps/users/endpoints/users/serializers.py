@@ -37,6 +37,14 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         password = validated_data.pop("password")
+        role = validated_data.get("role")
+        actions = validated_data.get("actions") or []
+
+        # Tanlangan role'ning action'larini user'ga avtomatik biriktiramiz.
+        if role:
+            actions = list(dict.fromkeys([*role.actions, *actions]))
+        validated_data["actions"] = actions
+
         user = models.User(**validated_data)
         user.set_password(password)
         user.save()
@@ -45,8 +53,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
 class UserDetailSerializer(serializers.ModelSerializer):
     """GET /users/{id}/ — bitta user."""
-
-    all_actions = serializers.ReadOnlyField()
 
     class Meta:
         model = models.User
@@ -57,7 +63,6 @@ class UserDetailSerializer(serializers.ModelSerializer):
             "phone",
             "role",
             "actions",
-            "all_actions",
             "is_active",
         )
 
@@ -82,7 +87,16 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         password = validated_data.pop("password", None)
+        old_role_id = instance.role_id
+        new_role = validated_data.get("role", instance.role)
+
         user = super().update(instance, validated_data)
+
+        # Role o'zgargan bo'lsa, yangi role action'larini user'ga qayta biriktiramiz.
+        if new_role and new_role.id != old_role_id:
+            user.actions = list(dict.fromkeys([*new_role.actions, *user.actions]))
+            user.save(update_fields=["actions"])
+
         if password:
             user.set_password(password)
             user.save()

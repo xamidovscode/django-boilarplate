@@ -39,8 +39,6 @@ class LoginSerializer(serializers.Serializer):
 class ProfileSerializer(serializers.ModelSerializer):
     """GET /profile/ — joriy user ma'lumotlari."""
 
-    all_actions = serializers.ReadOnlyField()
-
     class Meta:
         model = models.User
         fields = (
@@ -50,7 +48,6 @@ class ProfileSerializer(serializers.ModelSerializer):
             "phone",
             "role",
             "actions",
-            "all_actions",
         )
 
 

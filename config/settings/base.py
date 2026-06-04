@@ -10,6 +10,10 @@ SECRET_KEY = config('SECRET_KEY')
 
 DEBUG = config('DEBUG', default=False, cast=bool)
 
+# Test/demo serverlar uchun bayroq. Demo rejimida ayrim xatti-harakatlar
+# (masalan, ma'lumotni o'chirish/o'zgartirish cheklovlari) faollashtiriladi.
+DEMO_VERSION = config('DEMO_VERSION', default=False, cast=bool)
+
 ALLOWED_HOSTS = ['*']
 
 DJANGO_APPS = [
@@ -37,6 +41,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + CUSTOM_APPS
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -45,7 +50,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'config.urls.base'
+ROOT_URLCONF = 'config.urls'
 AUTH_USER_MODEL = "users.User"
 
 TEMPLATES = [
@@ -103,6 +108,7 @@ REST_FRAMEWORK = {
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",
     ),
+    "DEFAULT_PAGINATION_CLASS": "utils.pagination.DefaultPagination",
 }
 
 CACHES = {
@@ -121,7 +127,17 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 APPEND_SLASH = False
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 
 SIMPLE_JWT = {
