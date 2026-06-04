@@ -11,10 +11,6 @@ from apps.users.managers import UserManager
 
 
 class User(AbstractUser, TimeStamp, DeleteMixin):
-    class Roles(models.TextChoices):
-        OWNER = 'user', 'Owner'
-        MANAGER = 'manager', 'Manager'
-
     first_name = None
     last_name = None
     email = None
@@ -35,6 +31,11 @@ class User(AbstractUser, TimeStamp, DeleteMixin):
         null=True,
         blank=True,
     )
+    actions = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name='Actions',
+    )
 
     USERNAME_FIELD = "username"
     REQUIRED_FIELDS = []
@@ -48,6 +49,12 @@ class User(AbstractUser, TimeStamp, DeleteMixin):
             "refresh": str(refresh),
             "access": str(refresh.access_token),
         }
+
+    @property
+    def all_actions(self):
+        """Effective actions: role actions merged with user-specific actions."""
+        role_actions = self.role.actions if self.role else []
+        return list(dict.fromkeys([*role_actions, *self.actions]))
 
     def __str__(self):
         return self.username

@@ -1,11 +1,13 @@
 from django.contrib.auth import authenticate
 from rest_framework import serializers
 
+from apps.users import models
 from utils.exceptions import BadRequest
-from . import models
 
 
 class LoginSerializer(serializers.Serializer):
+    """POST /login/."""
+
     username = serializers.CharField()
     password = serializers.CharField(write_only=True)
 
@@ -34,13 +36,31 @@ class LoginSerializer(serializers.Serializer):
         return attrs
 
 
-class RoleSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = models.Role
-        fields = "__all__"
+class ProfileSerializer(serializers.ModelSerializer):
+    """GET /profile/ — joriy user ma'lumotlari."""
 
+    all_actions = serializers.ReadOnlyField()
 
-class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.User
-        fields = "__all__"
+        fields = (
+            "id",
+            "username",
+            "full_name",
+            "phone",
+            "role",
+            "actions",
+            "all_actions",
+        )
+
+
+class ProfileUpdateSerializer(serializers.ModelSerializer):
+    """PATCH /profile/ — joriy user profilini tahrirlash."""
+
+    class Meta:
+        model = models.User
+        fields = (
+            "id",
+            "full_name",
+            "phone",
+        )
