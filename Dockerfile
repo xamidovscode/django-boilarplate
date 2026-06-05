@@ -28,10 +28,15 @@ USER appuser
 
 EXPOSE 8000
 
+# Konteyner sog'ligini /health/ endpoint orqali tekshiramiz (curl kerak emas).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://127.0.0.1:8000/health/').status==200 else sys.exit(1)"
+
 ENTRYPOINT ["./docker-entrypoint.sh"]
-CMD ["gunicorn", "config.wsgi:application", \
-     "--bind", "0.0.0.0:8000", \
-     "--workers", "3", \
-     "--timeout", "60", \
-     "--access-logfile", "-", \
-     "--error-logfile", "-"]
+# Shell-form: GUNICORN_WORKERS env'i kengaytiriladi (default 3).
+CMD gunicorn config.wsgi:application \
+    --bind 0.0.0.0:8000 \
+    --workers ${GUNICORN_WORKERS:-3} \
+    --timeout ${GUNICORN_TIMEOUT:-60} \
+    --access-logfile - \
+    --error-logfile -

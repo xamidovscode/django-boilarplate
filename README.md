@@ -65,7 +65,59 @@ uv sync                             # sync the environment with uv.lock
 docker compose up --build
 ```
 
-This starts PostgreSQL, Redis and the Django app (gunicorn) on port `8000`.
+This starts PostgreSQL, Redis and the Django app (gunicorn). The host port is
+controlled by `WEB_PORT` in `.env` (default `8000`); inside the container the app
+always listens on `8000`.
+
+## Production deployment (VPS)
+
+The `web` service in `docker-compose.yml` forces production settings
+(`DJANGO_SETTINGS_MODULE=config.settings.prod`, `DEBUG=0`, `DEMO_VERSION=0`) and
+talks to the bundled `db` / `redis` services — so a single `.env` works for both
+local and prod.
+
+1. **Install Docker** (Docker Engine + Compose plugin) on the VPS.
+2. **Clone the repo** and create the production `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+3. **Edit `.env`** — at minimum:
+   - `SECRET_KEY` — generate a strong one:
+     `python -c "import secrets; print(secrets.token_urlsafe(50))"`
+   - `POSTGRES_PASSWORD` — a strong DB password
+   - `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS` — your domains
+   - `WEB_PORT` — host port the app binds to (e.g. `8000`, then reverse-proxy it)
+4. **Build & start**:
+   ```bash
+   docker compose up -d --build
+   ```
+   The entrypoint runs `migrate` and `collectstatic` automatically. Static files
+   are served by WhiteNoise.
+5. **Create an admin user**:
+   ```bash
+   docker compose exec web python manage.py createsuperuser
+   ```
+6. **Verify**: `curl http://localhost:${WEB_PORT}/health/` → `{"status": "ok"}`.
+
+### Reverse proxy & HTTPS
+
+Run Nginx (host or container) in front of `WEB_PORT`, terminate TLS there, and
+forward `X-Forwarded-Proto`. Prod settings already trust that header. Once HTTPS
+is live, harden via `.env`:
+
+```env
+SECURE_SSL_REDIRECT=1
+SECURE_HSTS_SECONDS=31536000
+```
+
+### Useful commands
+
+```bash
+docker compose logs -f web        # tail app logs
+docker compose ps                 # service status (incl. healthcheck)
+docker compose pull && \
+  docker compose up -d --build    # update & redeploy
+```
 
 ## Using as a template
 
