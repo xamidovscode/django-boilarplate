@@ -1,3 +1,4 @@
+from django.db.models import Count, Q
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
@@ -8,7 +9,15 @@ from . import serializers
 
 @extend_schema(tags=["Roles"])
 class RoleListCreateAPIView(generics.ListCreateAPIView):
-    queryset = models.Role.objects.all().order_by("-id")
+    queryset = (
+        models.Role.objects.annotate(
+            active_users_count=Count(
+                "users",
+                filter=Q(users__is_active=True, users__is_deleted=False),
+                distinct=True,
+            )
+        ).order_by("-id")
+    )
     permission_classes = (IsAuthenticated,)
 
     def get_serializer_class(self):

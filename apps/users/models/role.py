@@ -10,6 +10,16 @@ class Role(TimeStamp):
     name = models.CharField(
         verbose_name='Name',
     )
+    description = models.TextField(
+        blank=True,
+        default='',
+        verbose_name='Description',
+    )
+    color = models.CharField(
+        blank=True,
+        default='',
+        verbose_name='Color',
+    )
     actions = models.JSONField(
         default=list,
         blank=True,
