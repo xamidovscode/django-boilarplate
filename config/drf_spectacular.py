@@ -1,6 +1,6 @@
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Smart Space API',
-    'DESCRIPTION': 'OpenAPI schema for Smart Space project endpoints.',
+    'TITLE': 'EMS API',
+    'DESCRIPTION': 'OpenAPI schema for EMS project endpoints.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],

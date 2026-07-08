@@ -31,7 +31,7 @@ services:
       - .env
     environment:
       # Konteyner ichidagi prod override'lar (.env'dagi local qiymatlarni bosadi)
-      DJANGO_SETTINGS_MODULE: config.settings.local
+      DJANGO_SETTINGS_MODULE: config.settings.prod
       DEBUG: "0"
       DEMO_VERSION: "0"
       DB_HOST: db
