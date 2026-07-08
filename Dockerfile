@@ -40,3 +40,4 @@ CMD gunicorn config.wsgi:application \
     --timeout ${GUNICORN_TIMEOUT:-60} \
     --access-logfile - \
     --error-logfile -
+
