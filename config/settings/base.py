@@ -4,6 +4,8 @@ from pathlib import Path
 
 from decouple import config
 
+from ..drf_spectacular import * # noqa
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config('SECRET_KEY')
