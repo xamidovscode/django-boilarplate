@@ -4,7 +4,6 @@ from apps.users import models
 
 
 class RoleListSerializer(serializers.ModelSerializer):
-    """GET /roles/ — ro'yxat."""
     active_users_count = serializers.IntegerField(read_only=True)
     actions_count = serializers.SerializerMethodField()
 
@@ -25,7 +24,6 @@ class RoleListSerializer(serializers.ModelSerializer):
 
 
 class RoleCreateSerializer(serializers.ModelSerializer):
-    """POST /roles/ — yangi rol yaratish."""
 
     class Meta:
         model = models.Role
@@ -39,7 +37,6 @@ class RoleCreateSerializer(serializers.ModelSerializer):
 
 
 class RoleDetailSerializer(serializers.ModelSerializer):
-    """GET /roles/{id}/ — bitta rol."""
 
     class Meta:
         model = models.Role
@@ -53,7 +50,6 @@ class RoleDetailSerializer(serializers.ModelSerializer):
 
 
 class RoleUpdateSerializer(serializers.ModelSerializer):
-    """PATCH/PUT /roles/{id}/ — rolni tahrirlash."""
 
     class Meta:
         model = models.Role

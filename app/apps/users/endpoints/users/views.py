@@ -9,7 +9,7 @@ from . import serializers
 @extend_schema(tags=["Users"])
 class UserListCreateAPIView(generics.ListCreateAPIView):
     queryset = models.User.objects.all().order_by("-id")
-    permission_classes = (IsAuthenticated,)
+    
 
     def get_serializer_class(self):
         if self.request.method == "POST":
@@ -20,7 +20,7 @@ class UserListCreateAPIView(generics.ListCreateAPIView):
 @extend_schema(tags=["Users"])
 class UserRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
     queryset = models.User.objects.all()
-    permission_classes = (IsAuthenticated,)
+    
 
     def get_serializer_class(self):
         if self.request.method in ("PUT", "PATCH"):

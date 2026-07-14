@@ -1,6 +1,5 @@
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -34,7 +33,6 @@ class LoginAPIView(APIView):
 
 @extend_schema(tags=["Auth"])
 class ProfileAPIView(generics.RetrieveUpdateAPIView):
-    permission_classes = (IsAuthenticated,)
     http_method_names = ("get", "patch")
 
     def get_object(self):

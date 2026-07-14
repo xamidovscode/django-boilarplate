@@ -18,7 +18,7 @@ class RoleListCreateAPIView(generics.ListCreateAPIView):
             )
         ).order_by("-id")
     )
-    permission_classes = (IsAuthenticated,)
+    pagination_class = None
 
     def get_serializer_class(self):
         if self.request.method == "POST":
@@ -29,9 +29,9 @@ class RoleListCreateAPIView(generics.ListCreateAPIView):
 @extend_schema(tags=["Roles"])
 class RoleRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
     queryset = models.Role.objects.all()
-    permission_classes = (IsAuthenticated,)
+    http_method_names = ('patch', 'delete')
 
     def get_serializer_class(self):
-        if self.request.method in ("PUT", "PATCH"):
+        if self.request.method == 'PATCH':
             return serializers.RoleUpdateSerializer
         return serializers.RoleDetailSerializer

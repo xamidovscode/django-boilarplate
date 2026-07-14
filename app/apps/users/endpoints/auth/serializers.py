@@ -6,7 +6,6 @@ from utils.exceptions import BadRequest
 
 
 class LoginSerializer(serializers.Serializer):
-    """POST /login/."""
 
     username = serializers.CharField()
     password = serializers.CharField(write_only=True)
@@ -37,7 +36,6 @@ class LoginSerializer(serializers.Serializer):
 
 
 class ProfileSerializer(serializers.ModelSerializer):
-    """GET /profile/ — joriy user ma'lumotlari."""
 
     class Meta:
         model = models.User
@@ -52,7 +50,6 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 
 class ProfileUpdateSerializer(serializers.ModelSerializer):
-    """PATCH /profile/ — joriy user profilini tahrirlash."""
 
     class Meta:
         model = models.User
