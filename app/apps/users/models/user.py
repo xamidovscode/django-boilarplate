@@ -42,6 +42,18 @@ class User(AbstractUser, TimeStamp, DeleteMixin):
 
     objects = UserManager()
 
+    def delete(self, using=None, keep_parents=False):
+        # O'chirilgan xodim tizimga kira olmasligi kerak.
+        self.is_active = False
+        super().delete(using=using, keep_parents=keep_parents)
+
+    def restore(self):
+        self.is_active = True
+        super().restore()
+
+    def soft_delete_fields(self) -> list[str]:
+        return [*super().soft_delete_fields(), "is_active"]
+
     def get_tokens_for_user(self):
         refresh = RefreshToken.for_user(self)
 

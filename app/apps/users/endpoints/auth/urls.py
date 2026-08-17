@@ -9,6 +9,11 @@ urlpatterns = [
         name="login",
     ),
     path(
+        "refresh/",
+        views.TokenRefreshAPIView.as_view(),
+        name="token-refresh",
+    ),
+    path(
         "profile/",
         views.ProfileAPIView.as_view(),
         name="profile",

@@ -23,7 +23,7 @@ class DeleteMixin(models.Model):
     def delete(self, using=None, keep_parents=False):
         self.is_deleted = True
         self.deleted_at = timezone.now()
-        self.save(update_fields=["is_deleted", "deleted_at"])
+        self.save(update_fields=self.soft_delete_fields())
 
     def hard_delete(self):
         super().delete()
@@ -31,4 +31,8 @@ class DeleteMixin(models.Model):
     def restore(self):
         self.is_deleted = False
         self.deleted_at = None
-        self.save(update_fields=["is_deleted", "deleted_at"])
+        self.save(update_fields=self.soft_delete_fields())
+
+    def soft_delete_fields(self) -> list[str]:
+        """Soft-delete/restore paytida saqlanadigan maydonlar; subclass kengaytiradi."""
+        return ["is_deleted", "deleted_at"]

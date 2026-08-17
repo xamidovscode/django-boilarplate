@@ -23,6 +23,24 @@ class LoginAPIView(ServiceView):
 
 @extend_schema(
     tags=["Аутентификация"],
+    summary="Обновить access-токен",
+    description=(
+        "Принимает `refresh`-токен и возвращает новый `access`-токен. "
+        "Сам `refresh` не меняется — используйте его до истечения срока жизни "
+        "(по умолчанию 1 день), после чего требуется повторный вход. "
+        "Если пользователь заблокирован или удалён, возвращается ошибка 400."
+    ),
+    responses=serializers.TokenRefreshResponseSerializer,
+)
+class TokenRefreshAPIView(ServiceView):
+    http_method_names = ["post"]
+    permission_classes = ()
+    serializer_class = serializers.TokenRefreshSerializer
+    service_class = services.TokenRefreshService
+
+
+@extend_schema(
+    tags=["Аутентификация"],
     summary="Мой профиль",
     description="Возвращает данные текущего авторизованного пользователя (по токену).",
     responses=serializers.ProfileSerializer,

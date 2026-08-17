@@ -26,9 +26,11 @@ class LoginSerializer(serializers.Serializer):
                 "msg": "Login yoki parol noto‘g‘ri"
             })
 
-        if not user.is_active:
+        # `authenticate()` faqat is_active'ni tekshiradi. Eski yozuvlarda
+        # o'chirilgan xodim hali ham is_active=True bo'lib qolgan bo'lishi mumkin.
+        if user.is_deleted:
             raise BadRequest({
-                "msg": "User aktiv emas"
+                "msg": "User o‘chirilgan"
             })
 
         attrs["user"] = user
@@ -44,6 +46,17 @@ class LoginResponseSerializer(serializers.Serializer):
     actions = serializers.ListField(child=serializers.CharField())
     access = serializers.CharField()
     refresh = serializers.CharField()
+
+
+class TokenRefreshSerializer(serializers.Serializer):
+
+    refresh = serializers.CharField()
+
+
+class TokenRefreshResponseSerializer(serializers.Serializer):
+    """Faqat Swagger uchun."""
+
+    access = serializers.CharField()
 
 
 class ProfileSerializer(serializers.ModelSerializer):
