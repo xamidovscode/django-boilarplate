@@ -5,12 +5,22 @@ from . import views
 urlpatterns = [
     path(
         "",
-        views.RoleListCreateAPIView.as_view(),
-        name="role-list-create",
+        views.RoleListAPIView.as_view(),
+        name="role-list",
+    ),
+    path(
+        "create/",
+        views.RoleCreateAPIView.as_view(),
+        name="role-create",
     ),
     path(
         "<int:pk>/",
-        views.RoleRetrieveUpdateDestroyAPIView.as_view(),
-        name="role-detail",
+        views.RoleUpdateAPIView.as_view(),
+        name="role-update",
+    ),
+    path(
+        "<int:pk>/delete/",
+        views.RoleDeleteAPIView.as_view(),
+        name="role-delete",
     ),
 ]

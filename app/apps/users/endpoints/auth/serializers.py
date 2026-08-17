@@ -35,6 +35,17 @@ class LoginSerializer(serializers.Serializer):
         return attrs
 
 
+class LoginResponseSerializer(serializers.Serializer):
+    """Faqat Swagger uchun: javob servisda dict ko'rinishida yig'iladi."""
+
+    user_id = serializers.IntegerField()
+    username = serializers.CharField()
+    full_name = serializers.CharField()
+    actions = serializers.ListField(child=serializers.CharField())
+    access = serializers.CharField()
+    refresh = serializers.CharField()
+
+
 class ProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -58,3 +69,7 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
             "full_name",
             "phone",
         )
+        extra_kwargs = {
+            "full_name": {"required": False},
+            "phone": {"required": False},
+        }

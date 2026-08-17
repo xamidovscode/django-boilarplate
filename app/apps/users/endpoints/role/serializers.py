@@ -60,3 +60,6 @@ class RoleUpdateSerializer(serializers.ModelSerializer):
             "color",
             "actions",
         )
+        extra_kwargs = {
+            "name": {"required": False},
+        }

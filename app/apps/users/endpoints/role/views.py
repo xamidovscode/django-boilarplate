@@ -1,62 +1,62 @@
-from django.db.models import Count, Q
-from drf_spectacular.utils import extend_schema, extend_schema_view
-from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
+from drf_spectacular.utils import extend_schema
 
-from apps.users import models
-from . import serializers
+from utils.service_view import ServiceView
+
+from . import serializers, services
 
 
-@extend_schema_view(
-    get=extend_schema(
-        tags=["Роли"],
-        summary="Список ролей",
-        description=(
-            "Возвращает список всех ролей с их правами (actions), цветом, "
-            "а также количеством активных пользователей и прав в каждой роли."
-        ),
+@extend_schema(
+    tags=["Роли"],
+    summary="Список ролей",
+    description=(
+        "Возвращает список всех ролей с их правами (actions), цветом, "
+        "а также количеством активных пользователей и прав в каждой роли."
     ),
-    post=extend_schema(
-        tags=["Роли"],
-        summary="Создать роль",
-        description="Создаёт новую роль с набором прав (actions), названием, описанием и цветом.",
+    responses=serializers.RoleListSerializer(many=True),
+)
+class RoleListAPIView(ServiceView):
+    http_method_names = ["get"]
+    service_class = services.RoleListService
+
+
+@extend_schema(
+    tags=["Роли"],
+    summary="Создать роль",
+    description="Создаёт новую роль с набором прав (actions), названием, описанием и цветом.",
+    responses=serializers.RoleDetailSerializer,
+)
+class RoleCreateAPIView(ServiceView):
+    http_method_names = ["post"]
+    serializer_class = serializers.RoleCreateSerializer
+    service_class = services.RoleCreateService
+
+
+@extend_schema(
+    tags=["Роли"],
+    summary="Обновить роль",
+    description="Частично обновляет название, описание, цвет или права (actions) роли.",
+    responses=serializers.RoleDetailSerializer,
+)
+class RoleUpdateAPIView(ServiceView):
+    http_method_names = ["patch"]
+    serializer_class = serializers.RoleUpdateSerializer
+    service_class = services.RoleUpdateService
+
+    def get_service_params(self):
+        return {**super().get_service_params(), "pk": self.kwargs["pk"]}
+
+
+@extend_schema(
+    tags=["Роли"],
+    summary="Удалить роль",
+    description=(
+        "Удаляет роль по `pk`, ответ `{'success': true}`. Если роль закреплена "
+        "за пользователями, возвращается ошибка 400."
     ),
 )
-class RoleListCreateAPIView(generics.ListCreateAPIView):
-    queryset = (
-        models.Role.objects.annotate(
-            active_users_count=Count(
-                "users",
-                filter=Q(users__is_active=True, users__is_deleted=False),
-                distinct=True,
-            )
-        ).order_by("-id")
-    )
-    pagination_class = None
+class RoleDeleteAPIView(ServiceView):
+    http_method_names = ["delete"]
+    service_class = services.RoleDeleteService
 
-    def get_serializer_class(self):
-        if self.request.method == "POST":
-            return serializers.RoleCreateSerializer
-        return serializers.RoleListSerializer
-
-
-@extend_schema_view(
-    patch=extend_schema(
-        tags=["Роли"],
-        summary="Обновить роль",
-        description="Частично обновляет название, описание, цвет или права (actions) роли.",
-    ),
-    delete=extend_schema(
-        tags=["Роли"],
-        summary="Удалить роль",
-        description="Удаляет роль по id.",
-    ),
-)
-class RoleRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = models.Role.objects.all()
-    http_method_names = ('patch', 'delete')
-
-    def get_serializer_class(self):
-        if self.request.method == 'PATCH':
-            return serializers.RoleUpdateSerializer
-        return serializers.RoleDetailSerializer
+    def get_service_params(self):
+        return {**super().get_service_params(), "pk": self.kwargs["pk"]}
