@@ -54,3 +54,16 @@ git fetch origin main
 ```
 
 Shundan so'ng `main` branchga push qilinganda `deploy.yml` workflow xatosiz ishlaydi.
+
+## 7. GitHub Secrets (Settings → Secrets and variables → Actions)
+
+| Nomi | Qiymati |
+|---|---|
+| `SSH_HOST` | Server IP manzili |
+| `SSH_USERNAME` | `ubuntu` |
+| `SSH_PASSWORD` | `ubuntu` foydalanuvchisining SSH paroli |
+| `TELEGRAM_BOT_TOKEN` | @BotFather'dan olingan bot tokeni |
+
+Deploy natijasi (muvaffaqiyatli ✅ / xato ❌) avtomatik ravishda Telegram chat'ga
+(`-1004466512425`) yuboriladi — bot shu chat'ga avvaldan qo'shilgan va admin/xabar
+yozish huquqiga ega bo'lishi kerak.
