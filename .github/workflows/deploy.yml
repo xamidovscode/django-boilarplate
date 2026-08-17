@@ -1,7 +1,5 @@
 name: Deploy (main)
 
-# main branchga push bo'lganda serverga SSH (IP + parol) orqali ulanib,
-# kodni yangilaydi va Docker containerlarni qayta quradi.
 on:
   push:
     branches:
@@ -34,9 +32,6 @@ jobs:
             echo "==> Ishlatilmayotgan eski image'larni tozalash..."
             docker image prune -f
 
-  # Deploy natijasini (muvaffaqiyatli/xato) Telegram guruhga yuboradi.
-  # Alohida job — deploy muvaffaqiyatsiz tugasa ham (if: always()) ishlaydi.
-  # Bot tokeni Secrets'dan olinadi, avvaldan qo'shilgan bo'lishi kerak: TELEGRAM_BOT_TOKEN
   notify:
     name: Уведомление в Telegram
     runs-on: ubuntu-latest
@@ -47,10 +42,10 @@ jobs:
         env:
           STATUS: ${{ needs.deploy.result }}
           TELEGRAM_CHAT_ID: "-1004466512425"
+          TELEGRAM_TOPIC_ID: "257"
           REPO: ${{ github.repository }}
           ACTOR: ${{ github.actor }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$STATUS" = "success" ]; then
             EMOJI="✅"
@@ -60,10 +55,11 @@ jobs:
             TITLE="Деплой завершился с ошибкой"
           fi
 
-          MSG=$(printf '%s <b>%s</b>\n📦 Репозиторий: %s\n🌿 Ветка: main\n👤 Автор: %s\n📝 Коммит: %s\n🔗 Лог: %s' \
-            "$EMOJI" "$TITLE" "$REPO" "$ACTOR" "$COMMIT_MSG" "$RUN_URL")
+          MSG=$(printf '%s <b>%s</b>\n📦 Репозиторий: %s\n🌿 Ветка: main\n👤 Автор: %s\n📝 Коммит: %s' \
+            "$EMOJI" "$TITLE" "$REPO" "$ACTOR" "$COMMIT_MSG")
 
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d chat_id="${TELEGRAM_CHAT_ID}" \
+            -d message_thread_id="${TELEGRAM_TOPIC_ID}" \
             -d parse_mode="HTML" \
             --data-urlencode "text=${MSG}"
