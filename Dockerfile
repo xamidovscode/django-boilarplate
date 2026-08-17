@@ -16,8 +16,9 @@ RUN pip install --no-cache-dir uv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-# Application code
-COPY . .
+# Application code (Django loyihasi repo ildizida emas, app/ ichida joylashgan)
+COPY app/ .
+COPY docker-entrypoint.sh ./
 
 # Entrypoint executable + non-root user
 RUN chmod +x docker-entrypoint.sh \

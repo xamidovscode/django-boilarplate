@@ -13,8 +13,8 @@
 .gitignore
 
 # Generatsiya qilinadigan static fayllar (build paytida yig'iladi)
-config/staticfiles/
-staticfiles/
+app/staticfiles/
+**/staticfiles/
 
 # IDE / OS
 .idea/
