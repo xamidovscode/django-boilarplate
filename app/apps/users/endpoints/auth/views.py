@@ -1,4 +1,4 @@
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -6,7 +6,14 @@ from rest_framework.views import APIView
 from . import serializers
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema(
+    tags=["Аутентификация"],
+    summary="Вход в систему",
+    description=(
+        "Авторизует пользователя по логину и паролю и возвращает JWT-токены "
+        "(access и refresh), а также данные пользователя и его права (actions)."
+    ),
+)
 class LoginAPIView(APIView):
     serializer_class = serializers.LoginSerializer
     permission_classes = ()
@@ -31,7 +38,18 @@ class LoginAPIView(APIView):
         )
 
 
-@extend_schema(tags=["Auth"])
+@extend_schema_view(
+    get=extend_schema(
+        tags=["Аутентификация"],
+        summary="Мой профиль",
+        description="Возвращает данные текущего авторизованного пользователя (по токену).",
+    ),
+    patch=extend_schema(
+        tags=["Аутентификация"],
+        summary="Обновить мой профиль",
+        description="Обновляет ФИО и телефон текущего авторизованного пользователя.",
+    ),
+)
 class ProfileAPIView(generics.RetrieveUpdateAPIView):
     http_method_names = ("get", "patch")
 
