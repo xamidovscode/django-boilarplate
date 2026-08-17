@@ -1,26 +1,7 @@
-from django.urls import path
-
-from . import views
+from django.urls import path, include
 
 urlpatterns = [
-    path(
-        "pipelines/",
-        views.PipelineListAPIView.as_view(),
-        name="pipeline-list",
-    ),
-    path(
-        "pipelines/create/",
-        views.PipelineCreateAPIView.as_view(),
-        name="pipeline-create",
-    ),
-    path(
-        "pipelines/<int:pk>/",
-        views.PipelineUpdateAPIView.as_view(),
-        name="pipeline-update",
-    ),
-    path(
-        "pipelines/<int:pk>/delete/",
-        views.PipelineDeleteAPIView.as_view(),
-        name="pipeline-delete",
-    ),
+    path("pipelines/", include("apps.leads.endpoints.pipelines.urls")),
+    path("statuses/", include("apps.leads.endpoints.statuses.urls")),
+    path("", include("apps.leads.endpoints.leads.urls")),
 ]

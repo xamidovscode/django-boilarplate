@@ -1,0 +1,58 @@
+from typing import Any
+
+from utils.service_view import BaseService
+
+from apps.leads import models
+from . import serializers
+
+
+class StatusBaseService(BaseService):
+
+    def get_queryset(self):
+        return models.Status.objects.filter(is_deleted=False).select_related("author")
+
+    def get_object(self) -> models.Status:
+        pk = self.kwargs["pk"]
+        obj = self.get_queryset().filter(pk=pk).first()
+        if obj is None:
+            raise self.error(f"id={pk} bo'yicha status topilmadi.")
+        return obj
+
+
+class StatusListService(StatusBaseService):
+    return_result_directly = True
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        return serializers.StatusSerializer(self.get_queryset(), many=True).data
+
+
+class StatusCreateService(StatusBaseService):
+    return_result_directly = True
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        data = serializer.validated_data
+        status = models.Status.objects.create(author=self.user, **data)
+        self.logger.info("Status yaratildi: id=%s, user=%s", status.pk, self.user)
+        return serializers.StatusSerializer(status).data
+
+
+class StatusUpdateService(StatusBaseService):
+    return_result_directly = True
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        status = self.get_object()
+        data = serializer.validated_data
+        for field, value in data.items():
+            setattr(status, field, value)
+        if data:
+            status.save(update_fields=[*data.keys(), "updated_at"])
+        self.logger.info("Status yangilandi: id=%s", status.pk)
+        return serializers.StatusSerializer(status).data
+
+
+class StatusDeleteService(StatusBaseService):
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        status = self.get_object()
+        status.delete()
+        self.logger.info("Status o'chirildi: id=%s", status.pk)
