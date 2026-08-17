@@ -1,4 +1,122 @@
+from typing import Any
+
 from utils.service_view import BaseService
 
 from apps.leads import models
 from . import serializers
+
+
+class LeadBaseService(BaseService):
+
+    def get_queryset(self):
+        return models.Lead.objects.filter(is_deleted=False).select_related(
+            "pipeline", "status", "responsible", "author"
+        )
+
+    def get_object(self) -> models.Lead:
+        pk = self.kwargs["pk"]
+        obj = self.get_queryset().filter(pk=pk).first()
+        if obj is None:
+            raise self.error(f"id={pk} bo'yicha lid topilmadi.")
+        return obj
+
+    def check_status_pipeline(self, pipeline: models.Pipeline, status: models.Status) -> None:
+        """Status tanlangan pipeline'ga tegishli bo'lishi shart."""
+        if status.pipeline_id != pipeline.pk:
+            raise self.error(
+                f"id={status.pk} status id={pipeline.pk} pipeline'ga tegishli emas."
+            )
+
+
+class LeadListService(LeadBaseService):
+    return_result_directly = True
+
+    FILTER_FIELDS = ("pipeline", "status", "responsible", "source")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        params = self.request.query_params
+
+        for field in self.FILTER_FIELDS:
+            value = params.get(field)
+            if value:
+                queryset = queryset.filter(**{field: value})
+
+        search = params.get("search")
+        if search:
+            queryset = queryset.filter(full_name__icontains=search)
+
+        return queryset
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        return serializers.LeadSerializer(self.get_queryset(), many=True).data
+
+
+class LeadDetailService(LeadBaseService):
+    return_result_directly = True
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        return serializers.LeadDetailSerializer(self.get_object()).data
+
+
+class LeadCreateService(LeadBaseService):
+    return_result_directly = True
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        data = dict(serializer.validated_data)
+        pipeline = data.pop("pipeline")
+        status = data.pop("status", None) or self.get_default_status(pipeline)
+        self.check_status_pipeline(pipeline, status)
+
+        lead = models.Lead.objects.create(
+            pipeline=pipeline,
+            status=status,
+            author=self.user,
+            **data,
+        )
+        self.logger.info("Lid yaratildi: id=%s, user=%s", lead.pk, self.user)
+        return serializers.LeadDetailSerializer(lead).data
+
+    def get_default_status(self, pipeline: models.Pipeline) -> models.Status:
+        status = (
+            models.Status.objects.filter(
+                pipeline=pipeline,
+                code=models.Status.Code.PENDING,
+                is_deleted=False,
+            )
+            .order_by("id")
+            .first()
+        )
+        if status is None:
+            raise self.error(
+                f"id={pipeline.pk} pipeline'da `pending` status yo'q, `status` ni ko'rsating."
+            )
+        return status
+
+
+class LeadUpdateService(LeadBaseService):
+    return_result_directly = True
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        lead = self.get_object()
+        data = serializer.validated_data
+        if "pipeline" in data or "status" in data:
+            self.check_status_pipeline(
+                data.get("pipeline", lead.pipeline),
+                data.get("status", lead.status),
+            )
+
+        for field, value in data.items():
+            setattr(lead, field, value)
+        if data:
+            lead.save(update_fields=[*data.keys(), "updated_at"])
+        self.logger.info("Lid yangilandi: id=%s", lead.pk)
+        return serializers.LeadDetailSerializer(lead).data
+
+
+class LeadDeleteService(LeadBaseService):
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        lead = self.get_object()
+        lead.delete()
+        self.logger.info("Lid o'chirildi: id=%s", lead.pk)
