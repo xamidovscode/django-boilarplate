@@ -1,5 +1,6 @@
 from typing import Any
 
+from utils.filters import filter_by_is_deleted
 from utils.service_view import BaseService
 
 from apps.leads import models
@@ -9,7 +10,8 @@ from . import serializers
 class StatusBaseService(BaseService):
 
     def get_queryset(self):
-        return models.Status.objects.filter(is_deleted=False).select_related("author", "pipeline")
+        queryset = models.Status.objects.select_related("author", "pipeline")
+        return filter_by_is_deleted(queryset, self.request.query_params)
 
     def get_object(self) -> models.Status:
         pk = self.kwargs["pk"]

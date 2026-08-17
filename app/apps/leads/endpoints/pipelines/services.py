@@ -3,6 +3,7 @@ from typing import Any
 from django.db import transaction
 from django.db.models import Prefetch
 
+from utils.filters import filter_by_is_deleted
 from utils.service_view import BaseService
 
 from apps.leads import models
@@ -12,7 +13,8 @@ from . import serializers
 class PipelineBaseService(BaseService):
 
     def get_queryset(self):
-        return models.Pipeline.objects.filter(is_deleted=False).select_related("author")
+        queryset = models.Pipeline.objects.select_related("author")
+        return filter_by_is_deleted(queryset, self.request.query_params)
 
     def get_object(self) -> models.Pipeline:
         pk = self.kwargs["pk"]
@@ -33,11 +35,12 @@ class PipelineDetailService(PipelineBaseService):
     return_result_directly = True
 
     def get_queryset(self):
+        # Ichma-ich kelayotgan statuslar ham xuddi shu `is_deleted` param'ga bo'ysunadi.
+        statuses = filter_by_is_deleted(
+            models.Status.objects.all(), self.request.query_params
+        )
         return super().get_queryset().select_related("author__role").prefetch_related(
-            Prefetch(
-                "statuses",
-                queryset=models.Status.objects.filter(is_deleted=False),
-            )
+            Prefetch("statuses", queryset=statuses)
         )
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:

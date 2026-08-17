@@ -1,5 +1,6 @@
 from typing import Any
 
+from utils.filters import filter_by_is_deleted
 from utils.service_view import BaseService
 
 from apps.leads import models
@@ -9,9 +10,10 @@ from . import serializers
 class LeadBaseService(BaseService):
 
     def get_queryset(self):
-        return models.Lead.objects.filter(is_deleted=False).select_related(
+        queryset = models.Lead.objects.select_related(
             "pipeline", "status", "responsible", "author"
         )
+        return filter_by_is_deleted(queryset, self.request.query_params)
 
     def get_object(self) -> models.Lead:
         pk = self.kwargs["pk"]
@@ -78,6 +80,7 @@ class LeadCreateService(LeadBaseService):
         return serializers.LeadDetailSerializer(lead).data
 
     def get_default_status(self, pipeline: models.Pipeline) -> models.Status:
+        # Yozish yo'li: o'chirilgan statusni default qilib bermaymiz.
         status = (
             models.Status.objects.filter(
                 pipeline=pipeline,

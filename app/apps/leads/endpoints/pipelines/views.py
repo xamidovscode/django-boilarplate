@@ -1,14 +1,24 @@
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 
 from utils.service_view import ServiceView
 
 from . import serializers, services
 
+IS_DELETED_PARAM = OpenApiParameter(
+    "is_deleted",
+    bool,
+    description="`false` — только неудалённые, `true` — только удалённые. Без параметра возвращаются все.",
+)
+
 
 @extend_schema(
     tags=["Лиды"],
     summary="Список воронок",
-    description="Возвращает список всех неудалённых воронок (pipeline).",
+    description=(
+        "Возвращает список воронок (pipeline). По умолчанию возвращаются **все** "
+        "воронки, включая удалённые — фильтрацией управляет фронтенд через `is_deleted`."
+    ),
+    parameters=[IS_DELETED_PARAM],
     responses=serializers.PipelineSerializer(many=True),
 )
 class PipelineListAPIView(ServiceView):
@@ -21,8 +31,10 @@ class PipelineListAPIView(ServiceView):
     summary="Детали воронки",
     description=(
         "Возвращает воронку по `pk` с подробной информацией об авторе "
-        "(включая его роль) и списком статусов этой воронки."
+        "(включая его роль) и списком статусов этой воронки. Параметр `is_deleted` "
+        "применяется и к самой воронке, и к вложенным статусам."
     ),
+    parameters=[IS_DELETED_PARAM],
     responses=serializers.PipelineDetailSerializer,
 )
 class PipelineDetailAPIView(ServiceView):

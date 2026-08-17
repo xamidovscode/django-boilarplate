@@ -10,11 +10,17 @@ from . import serializers, services
     tags=["Лиды"],
     summary="Список лидов",
     description=(
-        "Возвращает список всех неудалённых лидов. "
+        "Возвращает список лидов. По умолчанию возвращаются **все** лиды, включая "
+        "удалённые — фильтрацией управляет фронтенд через параметр `is_deleted`. "
         "Поддерживает фильтры по воронке, статусу, ответственному и источнику, "
         "а также поиск по ФИО (`search`)."
     ),
     parameters=[
+        OpenApiParameter(
+            "is_deleted",
+            bool,
+            description="`false` — только неудалённые, `true` — только удалённые. Без параметра возвращаются все.",
+        ),
         OpenApiParameter("pipeline", int, description="ID воронки"),
         OpenApiParameter("status", int, description="ID статуса"),
         OpenApiParameter("responsible", int, description="ID ответственного пользователя"),

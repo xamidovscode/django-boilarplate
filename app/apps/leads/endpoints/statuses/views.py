@@ -1,4 +1,4 @@
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 
 from utils.service_view import ServiceView
 
@@ -8,7 +8,17 @@ from . import serializers, services
 @extend_schema(
     tags=["Лиды"],
     summary="Список статусов",
-    description="Возвращает список всех неудалённых статусов.",
+    description=(
+        "Возвращает список статусов. По умолчанию возвращаются **все** статусы, "
+        "включая удалённые — фильтрацией управляет фронтенд через `is_deleted`."
+    ),
+    parameters=[
+        OpenApiParameter(
+            "is_deleted",
+            bool,
+            description="`false` — только неудалённые, `true` — только удалённые. Без параметра возвращаются все.",
+        ),
+    ],
     responses=serializers.StatusSerializer(many=True),
 )
 class StatusListAPIView(ServiceView):
