@@ -14,6 +14,11 @@ urlpatterns = [
         name="pipeline-create",
     ),
     path(
+        "<int:pk>/detail/",
+        views.PipelineDetailAPIView.as_view(),
+        name="pipeline-detail",
+    ),
+    path(
         "<int:pk>/",
         views.PipelineUpdateAPIView.as_view(),
         name="pipeline-update",

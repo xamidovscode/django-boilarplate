@@ -38,6 +38,19 @@ class Status(TimeStamp, DeleteMixin):
         SUCCESS = 'success', 'Success'
         LOOSED = 'loosed', 'Loosed'
 
+    DEFAULTS = (
+        (Code.PENDING, 'Yangi lidlar'),
+        (Code.MANUAL, "Bog'lanildi"),
+        (Code.SUCCESS, 'Muvaffaqiyatli yakunlangan'),
+        (Code.LOOSED, 'Yoqotilgan'),
+    )
+
+    pipeline = models.ForeignKey(
+        "leads.Pipeline",
+        on_delete=models.CASCADE,
+        related_name='statuses',
+        verbose_name='Pipeline',
+    )
     name = models.CharField(
         max_length=255,
         verbose_name='Name',

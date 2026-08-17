@@ -21,7 +21,8 @@ class StatusListAPIView(ServiceView):
     summary="Создать статус",
     description=(
         "Создаёт статус. Автором записывается текущий пользователь, "
-        "`code` по умолчанию — `manual`."
+        "`code` всегда `manual` — остальные коды создаются только "
+        "автоматически вместе с воронкой."
     ),
     responses=serializers.StatusSerializer,
 )
@@ -34,7 +35,7 @@ class StatusCreateAPIView(ServiceView):
 @extend_schema(
     tags=["Лиды"],
     summary="Обновить статус",
-    description="Частично обновляет название, код или цвет статуса по `pk`.",
+    description="Частично обновляет воронку, название или цвет статуса по `pk`. `code` не изменяется.",
     responses=serializers.StatusSerializer,
 )
 class StatusUpdateAPIView(ServiceView):

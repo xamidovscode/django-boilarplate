@@ -18,9 +18,31 @@ class PipelineListAPIView(ServiceView):
 
 @extend_schema(
     tags=["Лиды"],
+    summary="Детали воронки",
+    description=(
+        "Возвращает воронку по `pk` с подробной информацией об авторе "
+        "(включая его роль) и списком статусов этой воронки."
+    ),
+    responses=serializers.PipelineDetailSerializer,
+)
+class PipelineDetailAPIView(ServiceView):
+    http_method_names = ["get"]
+    service_class = services.PipelineDetailService
+
+    def get_service_params(self):
+        return {**super().get_service_params(), "pk": self.kwargs["pk"]}
+
+
+@extend_schema(
+    tags=["Лиды"],
     summary="Создать воронку",
-    description="Создаёт воронку. Автором записывается текущий пользователь.",
-    responses=serializers.PipelineSerializer,
+    description=(
+        "Создаёт воронку. Автором записывается текущий пользователь. "
+        "Вместе с воронкой создаются статусы по умолчанию: "
+        "`pending` — «Yangi lidlar», `manual` — «Bog'lanildi», "
+        "`success` — «Muvaffaqiyatli yakunlangan», `loosed` — «Yoqotilgan»."
+    ),
+    responses=serializers.PipelineDetailSerializer,
 )
 class PipelineCreateAPIView(ServiceView):
     http_method_names = ["post"]

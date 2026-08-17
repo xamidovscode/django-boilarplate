@@ -9,7 +9,7 @@ from . import serializers
 class StatusBaseService(BaseService):
 
     def get_queryset(self):
-        return models.Status.objects.filter(is_deleted=False).select_related("author")
+        return models.Status.objects.filter(is_deleted=False).select_related("author", "pipeline")
 
     def get_object(self) -> models.Status:
         pk = self.kwargs["pk"]
@@ -31,7 +31,11 @@ class StatusCreateService(StatusBaseService):
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:
         data = serializer.validated_data
-        status = models.Status.objects.create(author=self.user, **data)
+        status = models.Status.objects.create(
+            author=self.user,
+            code=models.Status.Code.MANUAL,
+            **data,
+        )
         self.logger.info("Status yaratildi: id=%s, user=%s", status.pk, self.user)
         return serializers.StatusSerializer(status).data
 

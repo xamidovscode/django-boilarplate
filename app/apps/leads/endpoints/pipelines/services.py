@@ -1,5 +1,8 @@
 from typing import Any
 
+from django.db import transaction
+from django.db.models import Prefetch
+
 from utils.service_view import BaseService
 
 from apps.leads import models
@@ -26,14 +29,44 @@ class PipelineListService(PipelineBaseService):
         return serializers.PipelineSerializer(self.get_queryset(), many=True).data
 
 
+class PipelineDetailService(PipelineBaseService):
+    return_result_directly = True
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("author__role").prefetch_related(
+            Prefetch(
+                "statuses",
+                queryset=models.Status.objects.filter(is_deleted=False),
+            )
+        )
+
+    def handle(self, serializer=None, *args, **kwargs) -> Any:
+        return serializers.PipelineDetailSerializer(self.get_object()).data
+
+
 class PipelineCreateService(PipelineBaseService):
     return_result_directly = True
 
+    @transaction.atomic
     def handle(self, serializer=None, *args, **kwargs) -> Any:
         data = serializer.validated_data
         pipeline = models.Pipeline.objects.create(author=self.user, **data)
+        self.create_default_statuses(pipeline)
         self.logger.info("Pipeline yaratildi: id=%s, user=%s", pipeline.pk, self.user)
-        return serializers.PipelineSerializer(pipeline).data
+        return serializers.PipelineDetailSerializer(pipeline).data
+
+    def create_default_statuses(self, pipeline: models.Pipeline) -> None:
+        models.Status.objects.bulk_create(
+            [
+                models.Status(
+                    pipeline=pipeline,
+                    author=self.user,
+                    code=code,
+                    name=name,
+                )
+                for code, name in models.Status.DEFAULTS
+            ]
+        )
 
 
 class PipelineUpdateService(PipelineBaseService):

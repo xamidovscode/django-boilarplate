@@ -10,6 +10,7 @@ class StatusSerializer(serializers.ModelSerializer):
         model = models.Status
         fields = (
             "id",
+            "pipeline",
             "name",
             "code",
             "color",
@@ -25,12 +26,11 @@ class StatusCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Status
         fields = (
+            "pipeline",
             "name",
-            "code",
             "color",
         )
         extra_kwargs = {
-            "code": {"required": False},
             "color": {"required": False},
         }
 
@@ -40,12 +40,12 @@ class StatusUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = models.Status
         fields = (
+            "pipeline",
             "name",
-            "code",
             "color",
         )
         extra_kwargs = {
+            "pipeline": {"required": False},
             "name": {"required": False},
-            "code": {"required": False},
             "color": {"required": False},
         }
