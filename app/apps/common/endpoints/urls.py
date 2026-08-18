@@ -1,8 +1,12 @@
-from django.urls import path
+from django.urls import path, include
 
 from . import views
 
 urlpatterns = [
+    path(
+        "page-settings/",
+        include("apps.common.endpoints.page_settings.urls"),
+    ),
     path(
         "",
         views.ExampleListAPIView.as_view(),
