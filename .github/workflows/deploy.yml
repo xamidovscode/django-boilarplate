@@ -61,7 +61,7 @@ jobs:
           COMMIT_TITLE=$(printf '%s' "$COMMIT_MSG" | head -n 1)
 
           MSG=$(printf '%s <b>%s</b>\n📦 Репозиторий: %s\n🌿 Ветка: main\n👤 Автор: %s\n📝 Коммит: %s' \
-            "$EMOJI" "$TITLE" "$(escape_html "$REPO")" "$(escape_html "$ACTOR")" "$(escape_html "$COMMIT_TITLE")")
+            "$EMOJI" "$TITLE" "$(escape_html "$REPO")" "$(escape_html "$ACTOR")")
 
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d chat_id="${TELEGRAM_CHAT_ID}" \
