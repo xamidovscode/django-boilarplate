@@ -45,14 +45,13 @@ jobs:
           TELEGRAM_TOPIC_ID: "257"
           REPO: ${{ github.repository }}
           ACTOR: ${{ github.actor }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
           if [ "$STATUS" = "success" ]; then
             EMOJI="✅"
-            TITLE="Деплой успешно завершён"
+            TITLE="${{ github.event.head_commit.message }}"
           else
             EMOJI="❌"
-            TITLE="Деплой завершился с ошибкой"
+            TITLE="${{ github.event.head_commit.message }}"
           fi
 
           escape_html() {
