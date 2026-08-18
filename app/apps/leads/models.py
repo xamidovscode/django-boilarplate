@@ -167,3 +167,53 @@ class Lead(TimeStamp, DeleteMixin):
 
     def __str__(self):
         return self.full_name
+
+
+class ExtraContact(TimeStamp, DeleteMixin):
+    class Type(models.TextChoices):
+        PHONE = 'phone', 'Phone'
+        EMAIL = 'email', 'Email'
+        TELEGRAM = 'telegram', 'Telegram'
+        INSTAGRAM = 'instagram', 'Instagram'
+        OTHER = 'other', 'Other'
+
+    lead = models.ForeignKey(
+        "leads.Lead",
+        on_delete=models.CASCADE,
+        related_name='extra_contacts',
+        verbose_name='Lead',
+    )
+    type = models.CharField(
+        max_length=32,
+        choices=Type.choices,
+        default=Type.PHONE,
+        verbose_name='Type',
+    )
+    value = models.CharField(
+        max_length=255,
+        verbose_name='Value',
+    )
+    full_name = models.CharField(
+        max_length=255,
+        blank=True,
+        default='',
+        verbose_name='Full Name',
+    )
+    comment = models.TextField(
+        blank=True,
+        default='',
+        verbose_name='Comment',
+    )
+    order = models.PositiveIntegerField(
+        default=0,
+        verbose_name='Order',
+    )
+
+    class Meta:
+        db_table = 'extra_contacts'
+        ordering = ('order', 'id')
+        verbose_name = 'Extra Contact'
+        verbose_name_plural = 'Extra Contacts'
+
+    def __str__(self):
+        return f'{self.get_type_display()}: {self.value}'

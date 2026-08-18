@@ -4,12 +4,64 @@ from apps.leads import models
 from apps.users import models as user_models
 
 
+class LeadExtraContactSerializer(serializers.ModelSerializer):
+    """Lidning qo'shimcha kontaktlari — o'qish uchun."""
+
+    class Meta:
+        model = models.ExtraContact
+        fields = (
+            "id",
+            "type",
+            "value",
+            "full_name",
+            "comment",
+            "order",
+            "is_deleted",
+            "created_at",
+            "updated_at",
+        )
+
+
+class LeadExtraContactWriteSerializer(serializers.ModelSerializer):
+    """`id` bilan — mavjudini tahrirlash, `id`siz — yangi kontakt qo'shish."""
+
+    id = serializers.IntegerField(required=False)
+    is_deleted = serializers.BooleanField(required=False)
+
+    class Meta:
+        model = models.ExtraContact
+        fields = (
+            "id",
+            "type",
+            "value",
+            "full_name",
+            "comment",
+            "order",
+            "is_deleted",
+        )
+        extra_kwargs = {
+            "type": {"required": False},
+            "value": {"required": False},
+            "full_name": {"required": False},
+            "comment": {"required": False},
+            "order": {"required": False},
+        }
+
+    def validate(self, attrs):
+        if attrs.get("id") is None and not attrs.get("value"):
+            raise serializers.ValidationError(
+                {"value": "Yangi kontakt uchun `value` majburiy."}
+            )
+        return attrs
+
+
 class LeadSerializer(serializers.ModelSerializer):
     pipeline_name = serializers.CharField(source="pipeline.name", read_only=True)
     status_name = serializers.CharField(source="status.name", read_only=True)
     status_color = serializers.CharField(source="status.color", read_only=True)
     responsible_name = serializers.CharField(source="responsible.full_name", read_only=True)
     author_name = serializers.CharField(source="author.full_name", read_only=True)
+    extra_contacts = LeadExtraContactSerializer(many=True, read_only=True)
 
     class Meta:
         model = models.Lead
@@ -30,6 +82,7 @@ class LeadSerializer(serializers.ModelSerializer):
             "responsible_name",
             "author",
             "author_name",
+            "extra_contacts",
             "order",
             "created_at",
             "updated_at",
@@ -77,6 +130,7 @@ class LeadDetailSerializer(serializers.ModelSerializer):
     status = LeadStatusSerializer(read_only=True)
     responsible = LeadUserSerializer(read_only=True)
     author = LeadUserSerializer(read_only=True)
+    extra_contacts = LeadExtraContactSerializer(many=True, read_only=True)
 
     class Meta:
         model = models.Lead
@@ -92,6 +146,7 @@ class LeadDetailSerializer(serializers.ModelSerializer):
             "comment",
             "responsible",
             "author",
+            "extra_contacts",
             "order",
             "created_at",
             "updated_at",
@@ -112,6 +167,7 @@ class LeadCreateSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
+    extra_contacts = LeadExtraContactWriteSerializer(many=True, required=False)
 
     class Meta:
         model = models.Lead
@@ -125,6 +181,7 @@ class LeadCreateSerializer(serializers.ModelSerializer):
             "budget",
             "comment",
             "responsible",
+            "extra_contacts",
             "order",
         )
         extra_kwargs = {
@@ -150,6 +207,7 @@ class LeadUpdateSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
+    extra_contacts = LeadExtraContactWriteSerializer(many=True, required=False)
 
     class Meta:
         model = models.Lead
@@ -163,6 +221,7 @@ class LeadUpdateSerializer(serializers.ModelSerializer):
             "budget",
             "comment",
             "responsible",
+            "extra_contacts",
             "order",
         )
         extra_kwargs = {

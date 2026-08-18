@@ -12,7 +12,7 @@ class LeadBaseService(BaseService):
     def get_queryset(self):
         queryset = models.Lead.objects.select_related(
             "pipeline", "status", "responsible", "author"
-        )
+        ).prefetch_related("extra_contacts")
         return filter_by_is_deleted(queryset, self.request.query_params)
 
     def get_object(self) -> models.Lead:
@@ -28,6 +28,40 @@ class LeadBaseService(BaseService):
             raise self.error(
                 f"id={status.pk} status id={pipeline.pk} pipeline'ga tegishli emas."
             )
+
+    def save_extra_contacts(self, lead: models.Lead, items: list[dict]) -> None:
+        """`id` bo'lsa — tahrirlaymiz, bo'lmasa — yangi kontakt qo'shamiz.
+
+        Ro'yxatga kirmagan kontaktlarga tegilmaydi; o'chirish/tiklash
+        elementdagi `is_deleted` orqali boshqariladi.
+        """
+        for item in items:
+            data = dict(item)
+            pk = data.pop("id", None)
+            is_deleted = data.pop("is_deleted", None)
+
+            if pk is None:
+                models.ExtraContact.objects.create(lead=lead, **data)
+                continue
+
+            contact = lead.extra_contacts.filter(pk=pk).first()
+            if contact is None:
+                raise self.error(
+                    f"id={pk} qo'shimcha kontakt id={lead.pk} lidga tegishli emas."
+                )
+
+            if data:
+                for field, value in data.items():
+                    setattr(contact, field, value)
+                contact.save(update_fields=[*data.keys(), "updated_at"])
+
+            if is_deleted is True and not contact.is_deleted:
+                contact.delete()
+            elif is_deleted is False and contact.is_deleted:
+                contact.restore()
+
+        # Prefetch keshi eskirdi — javobda yangi kontaktlar ko'rinishi uchun tozalaymiz.
+        lead.refresh_from_db()
 
 
 class LeadListService(LeadBaseService):
@@ -66,6 +100,7 @@ class LeadCreateService(LeadBaseService):
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:
         data = dict(serializer.validated_data)
+        extra_contacts = data.pop("extra_contacts", [])
         pipeline = data.pop("pipeline")
         status = data.pop("status", None) or self.get_default_status(pipeline)
         self.check_status_pipeline(pipeline, status)
@@ -76,6 +111,8 @@ class LeadCreateService(LeadBaseService):
             author=self.user,
             **data,
         )
+        if extra_contacts:
+            self.save_extra_contacts(lead, extra_contacts)
         self.logger.info("Lid yaratildi: id=%s, user=%s", lead.pk, self.user)
         return serializers.LeadDetailSerializer(lead).data
 
@@ -102,7 +139,8 @@ class LeadUpdateService(LeadBaseService):
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:
         lead = self.get_object()
-        data = serializer.validated_data
+        data = dict(serializer.validated_data)
+        extra_contacts = data.pop("extra_contacts", None)
         if "pipeline" in data or "status" in data:
             self.check_status_pipeline(
                 data.get("pipeline", lead.pipeline),
@@ -113,6 +151,8 @@ class LeadUpdateService(LeadBaseService):
             setattr(lead, field, value)
         if data:
             lead.save(update_fields=[*data.keys(), "updated_at"])
+        if extra_contacts:
+            self.save_extra_contacts(lead, extra_contacts)
         self.logger.info("Lid yangilandi: id=%s", lead.pk)
         return serializers.LeadDetailSerializer(lead).data
 
