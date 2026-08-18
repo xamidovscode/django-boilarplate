@@ -49,24 +49,9 @@ class PipelineAuthorSerializer(serializers.ModelSerializer):
         )
 
 
-class PipelineStatusSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = models.Status
-        fields = (
-            "id",
-            "name",
-            "code",
-            "color",
-            "created_at",
-            "updated_at",
-        )
-
-
 class PipelineDetailSerializer(serializers.ModelSerializer):
     author = PipelineAuthorSerializer(read_only=True)
-    statuses = PipelineStatusSerializer(many=True, read_only=True)
-    statuses_count = serializers.SerializerMethodField()
+    statuses_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = models.Pipeline
@@ -75,14 +60,10 @@ class PipelineDetailSerializer(serializers.ModelSerializer):
             "name",
             "order",
             "author",
-            "statuses",
             "statuses_count",
             "created_at",
             "updated_at",
         )
-
-    def get_statuses_count(self, obj) -> int:
-        return len(obj.statuses.all())
 
 
 class PipelineCreateSerializer(serializers.ModelSerializer):

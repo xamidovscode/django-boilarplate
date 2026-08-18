@@ -1,7 +1,7 @@
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Q
 
 from utils.filters import filter_by_is_deleted
 from utils.service_view import BaseService
@@ -44,12 +44,12 @@ class PipelineDetailService(PipelineBaseService):
     return_result_directly = True
 
     def get_queryset(self):
-        # Ichma-ich kelayotgan statuslar ham xuddi shu `is_deleted` param'ga bo'ysunadi.
-        statuses = filter_by_is_deleted(
-            models.Status.objects.all(), self.request.query_params
-        )
-        return super().get_queryset().select_related("author__role").prefetch_related(
-            Prefetch("statuses", queryset=statuses)
+        return super().get_queryset().select_related("author__role").annotate(
+            statuses_count=Count(
+                "statuses",
+                filter=Q(statuses__is_deleted=False),
+                distinct=True,
+            )
         )
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:

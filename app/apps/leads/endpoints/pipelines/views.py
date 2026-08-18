@@ -32,8 +32,7 @@ class PipelineListAPIView(ServiceView):
     summary="Детали воронки",
     description=(
         "Возвращает воронку по `pk` с подробной информацией об авторе "
-        "(включая его роль) и списком статусов этой воронки. Параметр `is_deleted` "
-        "применяется и к самой воронке, и к вложенным статусам."
+        "(включая его роль) и количеством неудалённых статусов (`statuses_count`)."
     ),
     parameters=[IS_DELETED_PARAM],
     responses=serializers.PipelineDetailSerializer,
