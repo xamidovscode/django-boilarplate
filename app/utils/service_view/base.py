@@ -36,6 +36,13 @@ class BaseService(ABC):
             return self.result
         return {'success': True}
 
+    def paginate(self, queryset, serializer_class):
+        page = self.view.paginate_queryset(queryset)
+        if page is None:
+            return serializer_class(queryset, many=True).data
+        data = serializer_class(page, many=True).data
+        return self.view.get_paginated_response(data).data
+
     @staticmethod
     def error(text):
         return ValidationError(text)

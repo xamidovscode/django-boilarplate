@@ -1,7 +1,7 @@
 from typing import Any
 
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch, Q
 
 from utils.filters import filter_by_is_deleted
 from utils.service_view import BaseService
@@ -27,8 +27,17 @@ class PipelineBaseService(BaseService):
 class PipelineListService(PipelineBaseService):
     return_result_directly = True
 
+    def get_queryset(self):
+        return super().get_queryset().annotate(
+            statuses_count=Count(
+                "statuses",
+                filter=Q(statuses__is_deleted=False),
+                distinct=True,
+            )
+        ).order_by("order", "id")
+
     def handle(self, serializer=None, *args, **kwargs) -> Any:
-        return serializers.PipelineSerializer(self.get_queryset(), many=True).data
+        return self.paginate(self.get_queryset(), serializers.PipelineSerializer)
 
 
 class PipelineDetailService(PipelineBaseService):

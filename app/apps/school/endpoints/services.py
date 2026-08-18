@@ -34,7 +34,7 @@ class ListServiceMixin:
     return_result_directly = True
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:
-        return self.serialize(self.get_queryset(), many=True)
+        return self.paginate(self.get_queryset(), self.serializer_class)
 
 
 class DetailServiceMixin:

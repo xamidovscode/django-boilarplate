@@ -6,6 +6,7 @@ from apps.users import models as user_models
 
 class PipelineSerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(source="author.full_name", read_only=True)
+    statuses_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = models.Pipeline
@@ -14,6 +15,7 @@ class PipelineSerializer(serializers.ModelSerializer):
             "name",
             "author",
             "author_name",
+            "statuses_count",
             "order",
             "created_at",
             "updated_at",

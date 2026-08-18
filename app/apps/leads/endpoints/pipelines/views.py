@@ -15,8 +15,9 @@ IS_DELETED_PARAM = OpenApiParameter(
     tags=["Лиды"],
     summary="Список воронок",
     description=(
-        "Возвращает список воронок (pipeline). По умолчанию возвращаются **все** "
-        "воронки, включая удалённые — фильтрацией управляет фронтенд через `is_deleted`."
+        "Возвращает список воронок (pipeline) с количеством неудалённых статусов "
+        "в каждой (`statuses_count`). По умолчанию возвращаются **все** воронки, "
+        "включая удалённые — фильтрацией управляет фронтенд через `is_deleted`."
     ),
     parameters=[IS_DELETED_PARAM],
     responses=serializers.PipelineSerializer(many=True),

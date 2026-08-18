@@ -40,7 +40,7 @@ class RoleListService(RoleBaseService):
         )
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:
-        return serializers.RoleListSerializer(self.get_queryset(), many=True).data
+        return self.paginate(self.get_queryset(), serializers.RoleListSerializer)
 
 
 class RoleCreateService(RoleBaseService):

@@ -9,8 +9,9 @@ from . import serializers, services
     tags=["Лиды"],
     summary="Список статусов",
     description=(
-        "Возвращает список статусов. По умолчанию возвращаются **все** статусы, "
-        "включая удалённые — фильтрацией управляет фронтенд через `is_deleted`."
+        "Возвращает список статусов с количеством неудалённых лидов в каждом "
+        "(`leads_count`). По умолчанию возвращаются **все** статусы, включая "
+        "удалённые — фильтрацией управляет фронтенд через `is_deleted`."
     ),
     parameters=[
         OpenApiParameter(
@@ -24,6 +25,7 @@ from . import serializers, services
 class StatusListAPIView(ServiceView):
     http_method_names = ["get"]
     service_class = services.StatusListService
+    pagination_class = None
 
 
 @extend_schema(

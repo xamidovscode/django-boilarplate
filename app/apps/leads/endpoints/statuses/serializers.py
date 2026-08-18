@@ -5,6 +5,7 @@ from apps.leads import models
 
 class StatusSerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(source="author.full_name", read_only=True)
+    leads_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = models.Status
@@ -14,6 +15,7 @@ class StatusSerializer(serializers.ModelSerializer):
             "name",
             "code",
             "color",
+            "leads_count",
             "author",
             "author_name",
             "created_at",

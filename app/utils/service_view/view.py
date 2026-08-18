@@ -6,7 +6,6 @@ from .mixin import ServiceMixin
 
 class ServiceView(GenericAPIView, ServiceMixin):
     http_method_names = ['get', 'post', 'put', 'patch', 'delete']
-    pagination_class = None
     filter_backends = []
 
     def get_queryset(self):

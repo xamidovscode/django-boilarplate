@@ -43,7 +43,7 @@ class EmployeeListService(EmployeeBaseService):
         return queryset.order_by("-id")
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:
-        return serializers.EmployeeSerializer(self.get_queryset(), many=True).data
+        return self.paginate(self.get_queryset(), serializers.EmployeeSerializer)
 
 
 class EmployeeDetailService(EmployeeBaseService):

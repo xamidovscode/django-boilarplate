@@ -37,7 +37,7 @@ class CommentListService(CommentBaseService):
             raise self.error(f"`lead` butun son bo'lishi kerak, `{raw}` emas.")
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:
-        return serializers.CommentSerializer(self.get_queryset(), many=True).data
+        return self.paginate(self.get_queryset(), serializers.CommentSerializer)
 
 
 class CommentDetailService(CommentBaseService):

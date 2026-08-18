@@ -1,5 +1,7 @@
 from typing import Any
 
+from django.db.models import Count, Q
+
 from utils.filters import filter_by_is_deleted
 from utils.service_view import BaseService
 
@@ -24,8 +26,17 @@ class StatusBaseService(BaseService):
 class StatusListService(StatusBaseService):
     return_result_directly = True
 
+    def get_queryset(self):
+        return super().get_queryset().annotate(
+            leads_count=Count(
+                "leads",
+                filter=Q(leads__is_deleted=False),
+                distinct=True,
+            )
+        ).order_by("id")
+
     def handle(self, serializer=None, *args, **kwargs) -> Any:
-        return serializers.StatusSerializer(self.get_queryset(), many=True).data
+        return self.paginate(self.get_queryset(), serializers.StatusSerializer)
 
 
 class StatusCreateService(StatusBaseService):

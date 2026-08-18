@@ -79,7 +79,7 @@ class LeadListService(LeadBaseService):
         return queryset
 
     def handle(self, serializer=None, *args, **kwargs) -> Any:
-        return serializers.LeadSerializer(self.get_queryset(), many=True).data
+        return self.paginate(self.get_queryset(), serializers.LeadSerializer)
 
 
 class LeadDetailService(LeadBaseService):
