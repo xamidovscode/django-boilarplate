@@ -2,19 +2,8 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 
 from utils.service_view import ServiceView
 
+from apps.school.endpoints.base import IS_DELETED_PARAM, PkServiceView
 from . import serializers, services
-
-IS_DELETED_PARAM = OpenApiParameter(
-    "is_deleted",
-    bool,
-    description="`false` — только неудалённые, `true` — только удалённые. Без параметра возвращаются все.",
-)
-
-
-class PkServiceView(ServiceView):
-
-    def get_service_params(self):
-        return {**super().get_service_params(), "pk": self.kwargs["pk"]}
 
 
 @extend_schema(
