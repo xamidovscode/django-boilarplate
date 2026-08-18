@@ -30,6 +30,7 @@ CUSTOM_APPS = [
     'apps.common',
     'apps.users',
     'apps.leads',
+    'apps.school',
 ]
 THIRD_PARTY_APPS = [
     "rest_framework",
