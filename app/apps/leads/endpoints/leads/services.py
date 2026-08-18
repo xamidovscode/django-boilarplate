@@ -30,11 +30,6 @@ class LeadBaseService(BaseService):
             )
 
     def save_extra_contacts(self, lead: models.Lead, items: list[dict]) -> None:
-        """`id` bo'lsa — tahrirlaymiz, bo'lmasa — yangi kontakt qo'shamiz.
-
-        Ro'yxatga kirmagan kontaktlarga tegilmaydi; o'chirish/tiklash
-        elementdagi `is_deleted` orqali boshqariladi.
-        """
         for item in items:
             data = dict(item)
             pk = data.pop("id", None)
@@ -60,7 +55,6 @@ class LeadBaseService(BaseService):
             elif is_deleted is False and contact.is_deleted:
                 contact.restore()
 
-        # Prefetch keshi eskirdi — javobda yangi kontaktlar ko'rinishi uchun tozalaymiz.
         lead.refresh_from_db()
 
 

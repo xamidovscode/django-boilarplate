@@ -5,7 +5,6 @@ from apps.users import models as user_models
 
 
 class LeadExtraContactSerializer(serializers.ModelSerializer):
-    """Lidning qo'shimcha kontaktlari — o'qish uchun."""
 
     class Meta:
         model = models.ExtraContact
@@ -23,8 +22,6 @@ class LeadExtraContactSerializer(serializers.ModelSerializer):
 
 
 class LeadExtraContactWriteSerializer(serializers.ModelSerializer):
-    """`id` bilan — mavjudini tahrirlash, `id`siz — yangi kontakt qo'shish."""
-
     id = serializers.IntegerField(required=False)
     is_deleted = serializers.BooleanField(required=False)
 
