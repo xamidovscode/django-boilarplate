@@ -31,6 +31,7 @@ CUSTOM_APPS = [
     'apps.users',
     'apps.leads',
     'apps.school',
+    'apps.ai_agent',
 ]
 THIRD_PARTY_APPS = [
     "rest_framework",
